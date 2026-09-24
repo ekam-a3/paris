@@ -29,6 +29,7 @@ from paris._core import (
 )
 
 __all__ = [
+    "acceptability_index",
     "adjusted_sharpe",
     "adjusted_sortino",
     "autocorr_penalty",
@@ -214,6 +215,21 @@ def upside_potential_ratio(returns: Any, mar: Any = 0.0, method: str = "subset")
 
 
 # --------------------------------------------------------------------------- gain/loss ratios
+def acceptability_index(returns: Any) -> Any:
+    """Geometric mean gain over geometric mean loss, ``-(prod(1+gains)^(1/n_up) - 1) /
+    (prod(1+losses)^(1/n_down) - 1)`` (acceptability index); NaN without both gains and losses."""
+    p = prepare(returns, periods_per_year=1)
+
+    def fn(s: pd.Series) -> float:
+        up, dn = s.values[s.values > 0], s.values[s.values < 0]
+        if len(up) == 0 or len(dn) == 0:
+            return float("nan")
+        ag = np.prod(1 + up) ** (1 / len(up)) - 1
+        al = np.prod(1 + dn) ** (1 / len(dn)) - 1
+        return float(-ag / al)
+    return result(p, fn)
+
+
 def d_ratio(returns: Any) -> Any:
     """``(n_down * sum|losses|) / (n_up * sum gains)`` (d ratio)."""
     p = prepare(returns, periods_per_year=1)

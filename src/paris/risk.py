@@ -37,6 +37,7 @@ __all__ = [
     "downside_deviation",
     "downside_frequency",
     "gain_deviation",
+    "jarque_bera",
     "kurtosis",
     "loss_deviation",
     "mean_absolute_deviation",
@@ -182,6 +183,19 @@ def kurtosis(returns: Any, method: str = "excess") -> Any:
             ks = n * (n + 1) / ((n - 1) * (n - 2) * (n - 3)) * m4 / s.std(ddof=1) ** 4
             return float(ks if method == "sample" else ks - 3 * (n - 1) ** 2 / ((n - 2) * (n - 3)))
         raise ValueError("method must be 'excess', 'moment', 'fisher', 'sample' or 'sample_excess'")
+    return result(p, fn)
+
+
+def jarque_bera(returns: Any) -> Any:
+    """Jarque-Bera normality statistic ``n/6 * (S^2 + K^2/4)`` with population skewness ``S`` and
+    excess kurtosis ``K`` (asymptotically chi-squared with 2 degrees of freedom under normality);
+    NaN for a constant series."""
+    p = prepare(returns, periods_per_year=1)
+
+    def fn(s: pd.Series) -> float:
+        x = s.values
+        sk, ek = _std_moment(x, 3), _std_moment(x, 4) - 3.0
+        return float(len(x) / 6.0 * (sk**2 + ek**2 / 4.0))
     return result(p, fn)
 
 

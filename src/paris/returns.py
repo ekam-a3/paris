@@ -6,6 +6,11 @@ Conventions:
 * ``cagr(method="calendar")`` uses elapsed calendar days / ``days_in_year``; ``method="periods"``
   is period-count based and equals ``annualized_return``.
 * ``win_rate`` excludes zero returns by default (``include_zeros=True`` keeps them).
+* ``morningstar_rar`` is the Morningstar risk-adjusted return: the certainty-equivalent annualised
+  geometric excess return of a power-utility investor with risk aversion ``gamma`` (2 by default);
+  ``gamma=0`` is the plain annualised geometric excess return.
+* ``gain_to_range`` and ``efficiency_ratio`` are path measures on the wealth index (initial value 1
+  included): the net gain over the traversed range, and over the total absolute movement.
 """
 from __future__ import annotations
 
@@ -15,7 +20,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from paris._core import AlignmentError, annualize_return, prepare, result, to_frame
+from paris._core import AlignmentError, annualize_return, prepare, result, safe_div, to_frame
 
 __all__ = [
     "active_returns",
@@ -30,7 +35,11 @@ __all__ = [
     "consecutive_losses",
     "consecutive_wins",
     "cumulative_returns",
+    "efficiency_ratio",
     "excess_returns",
+    "gain_to_range",
+    "morningstar_rar",
+    "morningstar_risk",
     "period_returns",
     "total_return",
     "wealth_index",
@@ -188,6 +197,60 @@ def active_returns(returns: Any, benchmark: Any) -> Any:
     """Arithmetic active return ``r - benchmark`` on the common window."""
     p = prepare(returns, benchmark=benchmark, periods_per_year=1)
     return _unwrap(p.active, p.multi)
+
+
+# --------------------------------------------------------------------------- utility-based
+def morningstar_rar(returns: Any, rf: Any = 0.0, periods_per_year: int | None = None,
+                    gamma: float = 2.0, compounding: bool = True) -> Any:
+    """Morningstar risk-adjusted return ``MRAR(gamma)``: the annualised certainty-equivalent
+    geometric excess return, ``(mean(((1+r)/(1+rf))^-gamma))^(-ppy/gamma) - 1``, for a
+    power-utility investor with risk aversion ``gamma`` (Morningstar's 2). ``gamma=0`` is the
+    limit ``prod((1+r)/(1+rf))^(ppy/n) - 1``, the annualised geometric excess return; ``rf`` is an
+    annual scalar (de-annualised geometrically) or a per-period Series."""
+    p = prepare(returns, rf=rf, periods_per_year=periods_per_year, compounding=compounding)
+    growth = (1 + p.returns).div(1 + p.rf, axis=0)
+
+    def fn(g: pd.Series) -> float:
+        n = len(g)
+        if gamma == 0:
+            return float(np.prod(g.values) ** (p.ppy / n) - 1)
+        return float(np.mean(g.values ** -gamma) ** (-p.ppy / gamma) - 1)
+    return result(p, fn, growth)
+
+
+def morningstar_risk(returns: Any, rf: Any = 0.0, periods_per_year: int | None = None,
+                     gamma: float = 2.0, compounding: bool = True) -> Any:
+    """Morningstar risk ``MRAR(0) - MRAR(gamma)``: the annualised return given up for the
+    variability of the excess growth factors (non-negative)."""
+    return (morningstar_rar(returns, rf, periods_per_year, 0.0, compounding)
+            - morningstar_rar(returns, rf, periods_per_year, gamma, compounding))
+
+
+# --------------------------------------------------------------------------- path measures
+def _wealth_path(s: pd.Series) -> np.ndarray:
+    return np.r_[1.0, np.cumprod(1 + s.values)]
+
+
+def gain_to_range(returns: Any) -> Any:
+    """Gain-to-range ratio ``(W_T - W_0) / (max W - min W)`` on the wealth index (initial value 1
+    included): the net gain per unit of range traversed, in ``[-1, 1]``; NaN for a flat path."""
+    p = prepare(returns, periods_per_year=1)
+
+    def fn(s: pd.Series) -> float:
+        w = _wealth_path(s)
+        return safe_div(w[-1] - w[0], w.max() - w.min())
+    return result(p, fn)
+
+
+def efficiency_ratio(returns: Any) -> Any:
+    """Efficiency ratio (Kaufman) ``(W_T - W_0) / sum|W_t - W_{t-1}|`` on the wealth index: the
+    net gain per unit of total absolute movement, in ``[-1, 1]``; NaN for a flat path."""
+    p = prepare(returns, periods_per_year=1)
+
+    def fn(s: pd.Series) -> float:
+        w = _wealth_path(s)
+        return safe_div(w[-1] - w[0], float(np.abs(np.diff(w)).sum()))
+    return result(p, fn)
 
 
 # --------------------------------------------------------------------------- period returns

@@ -5,6 +5,9 @@ Conventions:
   first observation can already be in drawdown. Values are <= 0 (``max_drawdown`` is negative).
 * An episode runs from the first period below the peak to the period the peak is regained
   (inclusive). For an unrecovered drawdown PARIS counts periods to the last observation.
+* ``cdar`` (conditional drawdown at risk) averages the worst ``1 - confidence`` share of the
+  per-period drawdown series by default (``method="average"``); ``"discrete"`` averages the worst
+  episode depths instead.
 """
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ __all__ = [
     "avg_recovery",
     "burke_ratio",
     "calmar_ratio",
+    "cdar",
     "current_drawdown",
     "drawdown_deviation",
     "drawdown_table",
@@ -186,6 +190,25 @@ def recovery_factor(returns: Any, geometric: bool = True) -> Any:
     def fn(s: pd.Series) -> float:
         tot = float(np.prod(1 + s.values) - 1) if geometric else float(s.sum())
         return safe_div(tot, abs(float(_dd(s, geometric).min())))
+    return result(p, fn)
+
+
+def cdar(returns: Any, confidence: float = 0.95, method: str = "average", geometric: bool = True) -> Any:
+    """Conditional drawdown at risk (Chekhlov, Uryasev and Zabarankin): the mean of the drawdown
+    values at or below their ``1 - confidence`` quantile (median-unbiased quantile estimate), as
+    a negative number. ``method="average"`` (default) uses the per-period drawdown series;
+    ``"discrete"`` uses the episode depths (NaN when there is no episode)."""
+    p = prepare(returns, periods_per_year=1)
+    if method not in ("average", "discrete"):
+        raise ValueError("method must be 'average' or 'discrete'")
+
+    def fn(s: pd.Series) -> float:
+        dd = _dd(s, geometric)
+        v = dd.values if method == "average" else episodes(dd)["depth"].values
+        if len(v) == 0:
+            return float("nan")
+        q = np.quantile(v, 1.0 - confidence, method="median_unbiased")
+        return float(v[v <= q].mean())
     return result(p, fn)
 
 

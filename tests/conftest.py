@@ -29,9 +29,16 @@ def build_inputs() -> dict[str, Any]:
     )
     sleeves = funds[["FCNTX", "DODGX"]].set_axis(["Growth", "Value"], axis=1)
     style = m[["IWF", "IWD"]].set_axis(["Growth", "Value"], axis=1)
+    ei_measures = paris.ei_measures(funds, m["SPY"])
+    ei_bounds = paris.ei_bounds(ei_measures)
     return {
         "m": m,
         "funds": funds,
+        "universe": m[FUNDS + BENCHMARKS],
+        "ei_measures": ei_measures,
+        "ei_bounds": ei_bounds,
+        "ei_scores": paris.ei_scores(ei_measures, ei_bounds),
+        "ei_long": paris.ei_measures(funds, m["SPY"], window=36, step=12),
         "fcntx": m["FCNTX"],
         "spx": m["SPY"],
         "iwf": m["IWF"],

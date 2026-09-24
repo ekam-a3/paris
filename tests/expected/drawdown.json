@@ -209,6 +209,90 @@
    0.9656478065484417
   ]
  },
+ "cdar/default": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   -0.25886655634524103,
+   -0.28868898625101624,
+   -0.2512688680674555,
+   -0.26851145136994964,
+   -0.1813342784471504,
+   -0.360666986368356
+  ]
+ },
+ "cdar/c99": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   -0.29603550498219305,
+   -0.3283854206350823,
+   -0.28937349021435965,
+   -0.3101753995063091,
+   -0.2534941610777198,
+   -0.4004028200397359
+  ]
+ },
+ "cdar/discrete": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   -0.23591371837941444,
+   -0.26288672790169354,
+   -0.307234134451965,
+   -0.32449988494601545,
+   -0.29157557540044,
+   -0.40725324583613043
+  ]
+ },
+ "cdar/arithmetic": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   -0.10031139595245359,
+   -0.12147378929036742,
+   -0.142659272158838,
+   -0.11919029551958182,
+   -0.1228050369977013,
+   -0.1372732953146312
+  ]
+ },
  "current_drawdown/default": {
   "type": "Series",
   "name": null,

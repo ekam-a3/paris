@@ -95,6 +95,10 @@ _add("annualized_return", {"daily": ((DAILY,), {})})
 _abs("avg_loss")
 _abs("avg_return", include_zeros={"include_zeros": True})
 _abs("avg_win")
+_abs("morningstar_rar", gamma0={"gamma": 0}, gamma5={"gamma": 5}, **RF_BOTH)
+_abs("morningstar_risk", **RF_BOTH)
+_abs("gain_to_range")
+_abs("efficiency_ratio")
 _abs("best")
 _add("best", {"daily_monthly": ((DAILY,), {"freq": "ME"})})
 _abs("worst")
@@ -183,12 +187,15 @@ _abs(
 _abs("volatility", per_period={"annualize": False}, ddof0={"ddof": 0})
 _add("volatility", {"daily": ((DAILY,), {})})
 
+_abs("jarque_bera")
+
 # ----------------------------------------------------------------------------- drawdown
 _abs("avg_drawdown", arithmetic={"geometric": False})
 _abs("avg_drawdown_length")
 _abs("avg_recovery")
 _abs("burke_ratio", modified={"modified": True}, **RF_BOTH)
 _abs("calmar_ratio", arithmetic={"geometric": False})
+_abs("cdar", c99={"confidence": 0.99}, discrete={"method": "discrete"}, arithmetic={"geometric": False})
 _abs("current_drawdown")
 _abs("drawdown_deviation")
 _add(
@@ -225,6 +232,7 @@ _abs("kappa", order2={"order": 2}, mar={"mar": 0.005})
 _abs("kelly_criterion")
 _abs("kelly_ratio", half={"half": True}, simple={"rf": 0.02, "compounding": False}, **RF_BOTH)
 _abs("omega", mar={"mar": 0.005})
+_abs("acceptability_index")
 _abs("payoff_ratio")
 _abs(
     "probabilistic_sharpe",
@@ -452,6 +460,76 @@ _add(
         "pct": ((FUNDS, W6), {"pct": True}),
         "per_period": ((FUNDS, W6), {"annualize": False}),
         "ddof0": ((FUNDS, W6), {"ddof": 0}),
+    },
+)
+
+# ----------------------------------------------------------------------------- ei
+EI_M, EI_B, EI_S, EI_LONG, UNIVERSE = (
+    In("ei_measures"), In("ei_bounds"), In("ei_scores"), In("ei_long"), In("universe"),
+)
+_add(
+    "ei_measures",
+    {
+        "default": ((FUNDS, SPX), {}),
+        "rf": ((FUNDS, SPX), {"rf": RF}),
+        "absolute": ((FUNDS,), {}),
+        "all": ((FUNDS, SPX), {"measures": paris.ALL_MEASURES}),
+        "rolling": ((FUNDS, SPX), {"window": 36, "step": 12}),
+    },
+)
+_add("ei_variation", {"default": ((EI_LONG,), {})})
+_add("ei_bounds", {"default": ((EI_M,), {}), "alpha20": ((EI_M,), {"alpha": 0.2})})
+_add(
+    "ei_scores",
+    {
+        "default": ((EI_M, EI_B), {}),
+        "gamma": ((EI_M,), {"gamma": 2.0}),
+        "best1": ((EI_M, EI_B), {"best": 1}),
+    },
+)
+_add(
+    "ei_aggregate",
+    {
+        "default": ((EI_S,), {}),
+        "geometric": ((EI_S,), {"method": "geometric"}),
+        "by_category": ((EI_S,), {"by_category": True}),
+        "category_weights": ((EI_S, {"return": 1.0}), {}),
+        "measure_weights": ((EI_S, {"Sharpe": 1.0, "Max Drawdown": 2.0}), {}),
+        "skipna": ((EI_S,), {"skipna": True}),
+    },
+)
+_add(
+    "explainability_index",
+    {
+        "default": ((FUNDS, SPX), {"bounds": EI_B}),
+        "pool": ((FUNDS, SPX), {}),
+        "rf": ((FUNDS, SPX), {"rf": RF, "bounds": EI_B}),
+        "geometric": ((FUNDS, SPX), {"bounds": EI_B, "method": "geometric"}),
+        "best1": ((FUNDS, SPX), {"bounds": EI_B, "best": 1}),
+        "by_category": ((FUNDS, SPX), {"bounds": EI_B, "by_category": True}),
+        "weights": ((FUNDS, SPX), {"bounds": EI_B, "weights": {"return": 3, "volatility": 1, "drawdown": 1, "variation": 1}}),
+        "gamma": ((FUNDS, SPX), {"gamma": 2.0}),
+        "absolute": ((FUNDS,), {}),
+    },
+)
+_add(
+    "risk_of_target",
+    {
+        "default": ((FUNDS, SPX), {"bounds": EI_B}),
+        "pool": ((FUNDS, SPX), {}),
+        "rf": ((FUNDS, SPX), {"rf": RF, "bounds": EI_B}),
+        "relative": ((FUNDS, SPX), {"bounds": EI_B, "relative": True}),
+        "by_category": ((FUNDS, SPX), {"bounds": EI_B, "by_category": True}),
+    },
+)
+_add(
+    "ei_table",
+    {
+        "default": ((FUNDS, SPX), {"rf": RF}),
+        "universe": ((FUNDS, SPX), {"rf": RF, "universe": UNIVERSE}),
+        "absolute": ((FUNDS,), {}),
+        "return_only": ((FUNDS, SPX), {"weights": {"return": 1}}),
+        "gamma": ((FUNDS, SPX), {"gamma": 2.0}),
     },
 )
 

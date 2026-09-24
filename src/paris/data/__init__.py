@@ -17,7 +17,7 @@ the NAV history is quoted to the cent, so returns carry a rounding granularity o
 0.01-0.05 % per observation. The frames are rectangular — no leading, trailing or interior
 missing values — so every PARIS function accepts them whole. They are illustrative: they play no
 part in the oracle tests and are not a benchmark-quality dataset. Frozen on 2026-08-21; see
-the reference manual chapter 11 (Sample data) for provenance and the independent-data check.
+the reference manual chapter 12 (Sample data) for provenance and the independent-data check.
 
 >>> m = paris.data.load_managers()
 >>> funds, spx, rf = m.iloc[:, :6], m["SPY"], m["TBILL3M"]

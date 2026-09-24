@@ -4,7 +4,7 @@ from __future__ import annotations
 from functools import partial
 from typing import Any
 
-from paris import attribution, budgeting, drawdown, ratios, relative, returns, risk, tables
+from paris import attribution, budgeting, drawdown, ei, ratios, relative, returns, risk, tables
 from paris.summary import stats
 
 _MODULES = (returns, risk, drawdown, ratios, relative, tables)
@@ -24,6 +24,9 @@ class Portfolio:
 
     >>> pf = Portfolio(funds, weights={"FCNTX": 0.6, "DODGX": 0.4}, benchmark=spx, rf=rf)
     >>> pf.sharpe(), pf.contribution(), pf.volatility_contribution(pct=True)
+
+    The explainability index functions (:mod:`paris.ei`) are methods too:
+    ``pf.ei_table()``, ``pf.explainability_index(bounds=b)``, ``pf.risk_of_target()``.
     """
 
     def __init__(self, returns: Any, benchmark: Any = None, rf: Any = 0.0,
@@ -46,6 +49,22 @@ class Portfolio:
 
     def stats(self, **kwargs: Any):
         return stats(self.returns, self.benchmark, self.rf, self.periods_per_year, **kwargs)
+
+    # ---- explainability index (composition over the topic modules, like stats) --------------
+    def _ei(self, fn, **kwargs: Any):
+        return fn(self.returns, self.benchmark, self.rf, self.periods_per_year, **kwargs)
+
+    def ei_measures(self, **kwargs: Any):
+        return self._ei(ei.ei_measures, **kwargs)
+
+    def explainability_index(self, **kwargs: Any):
+        return self._ei(ei.explainability_index, **kwargs)
+
+    def risk_of_target(self, **kwargs: Any):
+        return self._ei(ei.risk_of_target, **kwargs)
+
+    def ei_table(self, **kwargs: Any):
+        return self._ei(ei.ei_table, **kwargs)
 
     # ---- construction & attribution (need weights) -----------------------------------------
     def _own(self) -> dict[str, Any]:

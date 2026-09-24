@@ -2950,6 +2950,216 @@
    0.0415124261385375
   ]
  },
+ "morningstar_rar/default": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.1296418463543425,
+   0.1121651826253025,
+   0.09818018161478159,
+   0.10180967857965473,
+   0.09404536225663862,
+   0.11153702134915466
+  ]
+ },
+ "morningstar_rar/gamma0": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.15529399713622594,
+   0.13992670529357776,
+   0.12676121669991147,
+   0.12665302881694407,
+   0.12473926581664596,
+   0.14470892828298587
+  ]
+ },
+ "morningstar_rar/gamma5": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.09098645412964079,
+   0.07033360472450179,
+   0.05502510217450429,
+   0.06405769606944212,
+   0.04648471055077308,
+   0.06127530892880184
+  ]
+ },
+ "morningstar_rar/rf_series": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.11393783256754642,
+   0.0966697346948755,
+   0.08286664511028019,
+   0.08642678984152341,
+   0.0786984161115003,
+   0.09604644073539181
+  ]
+ },
+ "morningstar_rar/rf_scalar": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.1074920062297473,
+   0.09035802218166844,
+   0.07664723687723596,
+   0.08020556723495598,
+   0.07259349240846746,
+   0.08974217779328764
+  ]
+ },
+ "morningstar_risk/default": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.02565215078188343,
+   0.02776152266827525,
+   0.02858103508512988,
+   0.02484335023728934,
+   0.03069390356000734,
+   0.03317190693383121
+  ]
+ },
+ "morningstar_risk/rf_series": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.025188220814957196,
+   0.02730408683038177,
+   0.028125934324452206,
+   0.024459115762604844,
+   0.030300508949975935,
+   0.03264267820664668
+  ]
+ },
+ "morningstar_risk/rf_scalar": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.02514916743321849,
+   0.027217179086544308,
+   0.02802062263248062,
+   0.024356225722831804,
+   0.030092062313733958,
+   0.032521477386109554
+  ]
+ },
+ "gain_to_range/default": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.9947168188741482,
+   0.9801283746008718,
+   0.950989542304691,
+   0.9810020685824469,
+   0.9857980600393932,
+   0.961967125272939
+  ]
+ },
+ "efficiency_ratio/default": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   0.3590729810245495,
+   0.3127474352967004,
+   0.27506789804594406,
+   0.2861778455693147,
+   0.2704802349464264,
+   0.281894370350008
+  ]
+ },
  "best/default": {
   "type": "Series",
   "name": null,

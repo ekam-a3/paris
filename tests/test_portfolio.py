@@ -54,6 +54,19 @@ def test_rolling_and_stats_delegate(funds, spx, rf_series):
     )
 
 
+def test_ei_methods_delegate(funds, spx, rf_series):
+    pf = paris.Portfolio(funds, spx, rf=rf_series)
+    pd.testing.assert_frame_equal(pf.ei_table(), paris.ei_table(funds, spx, rf=rf_series))
+    pd.testing.assert_frame_equal(pf.ei_measures(), paris.ei_measures(funds, spx, rf=rf_series))
+    b = paris.ei_bounds(pf.ei_measures())
+    pd.testing.assert_series_equal(
+        pf.explainability_index(bounds=b), paris.explainability_index(funds, spx, rf=rf_series, bounds=b)
+    )
+    pd.testing.assert_series_equal(
+        pf.risk_of_target(bounds=b), paris.risk_of_target(funds, spx, rf=rf_series, bounds=b)
+    )
+
+
 def test_weights_build_the_portfolio_series(funds, spx):
     pf = paris.Portfolio(funds, spx, rf=0.02, weights=W6, rebalance="QE")
     exp = A.portfolio_return(funds, W6, rebalance="QE")
@@ -141,5 +154,5 @@ def test_top_level_exports():
         "marginal_var",
     ):
         assert name in paris.__all__ and callable(getattr(paris, name))
-    assert paris.__version__ == "0.5.1"
+    assert paris.__version__ == "0.6.0"
     assert paris.data.__all__ == ["describe", "load_managers", "load_prices"]

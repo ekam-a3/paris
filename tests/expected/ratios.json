@@ -516,6 +516,27 @@
    1.488578630347295
   ]
  },
+ "acceptability_index/default": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "FCNTX",
+   "AGTHX",
+   "FMAGX",
+   "AMCPX",
+   "DODGX",
+   "PRGFX"
+  ],
+  "values": [
+   1.0972145755428189,
+   1.0535360155723705,
+   1.0025388675837654,
+   0.9349251347071533,
+   1.0685526276876474,
+   1.128815887022119
+  ]
+ },
  "payoff_ratio/default": {
   "type": "Series",
   "name": null,

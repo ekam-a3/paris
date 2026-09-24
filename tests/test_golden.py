@@ -29,6 +29,10 @@ NOT_FUNCTIONS = {
     "Portfolio",
     "ABSOLUTE_METRICS",
     "RELATIVE_METRICS",
+    "Measure",
+    "CATEGORIES",
+    "DEFAULT_MEASURES",
+    "ALL_MEASURES",
     "data",
     "__version__",
 }

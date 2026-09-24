@@ -49,6 +49,11 @@ style   = m[["IWF", "IWD"]].set_axis(["Growth", "Value"], axis=1)
 paris.brinson(sleeves, [0.6, 0.4], style, [0.5, 0.5])     # allocation / selection / interaction per category
 paris.volatility_contribution(funds, w, pct=True) # Euler risk shares; also var_/cvar_contribution, marginal_var
 paris.Portfolio(funds, weights=w, benchmark=spx, rf=rf).sharpe()        # every stat on the weighted portfolio
+
+paris.ei_table(funds, spx, rf)                    # explainability index (0 = best), by category, and risk of target vs SPY
+b = paris.ei_bounds(paris.ei_measures(funds, spx, rf))                  # reference quantiles: hold them fixed ...
+paris.explainability_index(m["FCNTX"], spx, rf, bounds=b)                # ... to score one fund reproducibly
+paris.risk_of_target(funds, spx, rf, bounds=b, by_category=True)        # which category drives the distance
 ```
 
 Inputs: pandas Series/DataFrame with a DatetimeIndex (daily, weekly, monthly, quarterly, yearly —
@@ -90,6 +95,7 @@ vendor-specific ships.
 | `tables.py` | capture, downside, distribution, annualised-returns, calendar (month grid + annual), drawdown summary and ratio tables, `rolling(fn, window)` — every cell is a call to a topic-module function (imports the topic modules) |
 | `attribution.py` | weights → portfolio return with drift / rebalancing, per-period contributions, BOP/EOP weights, linked multi-period contributions, active contribution, Brinson attribution (BF/BHB; Carino, Menchero or arithmetic linking) |
 | `budgeting.py` | Euler contributions to volatility, VaR (Gaussian, Cornish-Fisher) and CVaR (historical, Gaussian, Cornish-Fisher) for one weight vector; marginal VaR / CVaR |
+| `ei.py` | explainability index and risk of target (Hirsa, Ding and Malhotra 2023): `ei_measures` → `ei_bounds` → `ei_scores` → `ei_aggregate`, `explainability_index`, `risk_of_target`, `ei_table`, `ei_variation` — a composition over the topic modules |
 | `summary.py` / `portfolio.py` | `stats()` table and the `Portfolio` convenience wrapper (these two import all topic modules) |
 
 Defaults follow the industry-standard R reference package; every convention that differs between

@@ -5,6 +5,36 @@ All notable changes to PARIS are recorded here, one section per release. Version
 are never changed silently: a change to a default convention is a breaking change and is listed
 under **Changed**.
 
+## 0.6.0 — 2026-09-24 — Explainability index and risk of target
+
+### Added
+- `paris.ei`: the explainability index (EI) and risk of target (RoT) of Hirsa, Ding and Malhotra
+  (2023) as a pipeline of pure functions over the existing statistics — `ei_measures` (every
+  measure once on the whole frame; rolling windows with `window` / `step`), `ei_variation`
+  (variation across time), `ei_bounds` (the α / 1−α reference quantiles over a pool of funds or
+  the windows of an index), `ei_scores` (two-step or one-step transform, orientation, `best=`),
+  `ei_aggregate` (category root-mean-square and weighted root-mean-square, or geometric means;
+  category or per-measure weights; `skipna`) — and the headline `explainability_index`,
+  `risk_of_target` (`relative`, `by_category`) and `ei_table`. `Measure` spec, `CATEGORIES`,
+  `DEFAULT_MEASURES` (35 measures) and `ALL_MEASURES` (43). `Portfolio` exposes the four headline
+  functions.
+- Seven statistics: `morningstar_rar`, `morningstar_risk`, `gain_to_range`, `efficiency_ratio`
+  (returns), `jarque_bera` (risk), `cdar` (drawdown), `acceptability_index` (ratios). `stats()`
+  rows are unchanged.
+- Golden cases for every new function and switch on the sample data.
+
+### Conventions
+- EI: 0 is the best score and 1 the worst (`best=1` flips); RoT > 0 means worse than the target.
+  Measure directions follow the library's signs (drawdown, VaR, CVaR, CDaR and average loss are
+  negative, so for those higher is better). Without `bounds=` the reference quantiles come from
+  the frame passed, so a fund's score depends on its companions — pass `bounds=` to fix them. A
+  measure undefined for the target against itself (the information ratio, 0/0) is dropped from
+  both sides of RoT and of `ei_table`. A NaN measure gives a NaN index unless `skipna=True`.
+- `cdar` averages the worst `1 − confidence` share of the per-period drawdown series
+  (`method="average"`, median-unbiased quantile); `method="discrete"` averages episode depths.
+- `morningstar_rar(gamma=0)` is the annualised geometric excess return; `morningstar_risk` is
+  `MRAR(0) − MRAR(γ)`.
+
 ## 0.5.1 — 2026-08-28 — Initial public release
 
 ### Added
